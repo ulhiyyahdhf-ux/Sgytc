@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>DocBox</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b8860b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DocBox">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbf5e4;--card:#fffdf5;--tx:#2b2312;--mut:#7d6b3e;--ac:#b8860b;--ac2:#e3b84a;--on:#fff;--ok:#15803d;--no:#b91c1c;--bd:#ebd9a3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13100a;--card:#1e190d;--tx:#f6ecca;--mut:#bba975;--ac:#e6b94a;--ac2:#b8860b;--on:#1a1405;--ok:#4ade80;--no:#f87171;--bd:#3b3118}}
+:root[data-theme="dark"]{--bg:#13100a;--card:#1e190d;--tx:#f6ecca;--mut:#bba975;--ac:#e6b94a;--ac2:#b8860b;--on:#1a1405;--ok:#4ade80;--no:#f87171;--bd:#3b3118}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 90px}
+h1{font-size:22px;margin:4px 0 14px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(184,134,11,.12)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--on);font-weight:600}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--bd);font-weight:500}
+button.d{background:var(--no);color:#fff}
+input[type=text]{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.mask{-webkit-text-security:disc;text-security:disc}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.chk{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px;margin:8px 0 0}
+.chk input{width:18px;height:18px;margin:0}
+.fr{border-top:1px solid var(--bd);padding-top:10px;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fold{text-align:center;padding:14px 8px;cursor:pointer}
+.ic{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;background:var(--bg);box-shadow:0 0 0 2px var(--ac);display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden}
+.ic img{width:100%;height:100%;object-fit:cover}
+.ic.sm{width:52px;height:52px;font-size:24px;margin:0;flex:none}
+.cnt{color:var(--mut);font-size:13px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:1;background:transparent;color:var(--mut);border-radius:10px}
+.tabs button.on{color:var(--ac);font-weight:700}
+.row{display:flex;align-items:center;gap:10px}
+.sp{justify-content:space-between}
+.mark{font-size:22px;font-weight:700;width:28px;text-align:center}
+.ok{color:var(--ok)}.no{color:var(--no)}
+.doc{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:17px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.st{background:linear-gradient(145deg,var(--ac),var(--ac2));color:var(--on);border-radius:16px;padding:14px 6px;text-align:center;font-size:13px}
+.st span{display:block;font-size:28px;font-weight:800}
+.pr{margin-bottom:12px}
+.bar{height:8px;border-radius:6px;background:var(--bd);margin:7px 0 5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:6px}
+.nums{margin-top:10px;border-top:1px solid var(--bd);padding-top:8px;font-size:14px}
+.nums div{display:flex;justify-content:space-between;padding:4px 0;gap:10px}
+.nums span{color:var(--mut)}.nums b{word-break:break-all;text-align:right}
+.pr .row:last-child{flex-wrap:wrap}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.gal>div{position:relative}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.pb{display:flex;gap:4px;margin-top:4px}.pb button{flex:1;padding:6px 2px;font-size:12px;border-radius:8px}
+.cap{font-size:12px;margin-top:4px;text-align:center;color:var(--mut);cursor:pointer;min-height:16px;word-break:break-word}
+.plus{border:2px dashed var(--ac);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--ac);cursor:pointer;aspect-ratio:1}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9}
+#viewer img{max-width:96%;max-height:90%}
+.mut{color:var(--mut)}
+.mini{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.mini i{font-style:normal;font-size:12px;font-weight:700;line-height:22px;height:22px;text-align:center;border-radius:11px;color:#fff;padding:0 8px;white-space:nowrap}
+.tb{display:flex;gap:6px;margin-top:8px}.tb button{padding:4px 10px;font-size:12px;border-radius:8px}.tb button.dd{color:var(--no)}
+.lock{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="viewer" onclick="this.style.display='none'"><img id="vimg" alt=""></div>
+<script>
+var $=function(s){return document.querySelector(s)};
+var DEFF=[{l:"NIC number",k:"id"},{l:"Date of birth"},{l:"Birth certificate number",k:"birth"},{l:"TIN number",k:"tin"},{l:"Account number",k:"acct"}];
+var D={types:["ID Card","Ration Card","Birth Certificate","Passport","Driving Licence","PAN Card","Voter ID","Education Certificate"],persons:[]};
+var view="home",cur=null,cd=0,tab="dash",unlocked=false,db=null,W={},RV={},SS={},FB={t:"",imgs:[]};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function newFields(){return DEFF.map(function(d){return{l:d.l,v:"",s:1}})}
+function openDB(cb){
+  try{var r=indexedDB.open("docbox2",1);
+  r.onupgradeneeded=function(){r.result.createObjectStore("kv")};
+  r.onsuccess=function(){db=r.result;cb()};
+  r.onerror=function(){cb()};}catch(e){cb()}
+}
+function norm(){
+  var oi=D.types.indexOf("Aadhaar / ID Card");
+  if(oi>=0){D.types[oi]="ID Card";D.persons.forEach(function(p){var o=p.docs&&p.docs["Aadhaar / ID Card"];if(o){p.docs["ID Card"]=(p.docs["ID Card"]||[]).concat(o);delete p.docs["Aadhaar / ID Card"]}})}
+  D.persons.forEach(function(p){if(!p.types)p.types=D.types.slice();p.docs=p.docs||{};p.banks=p.banks||[];p.mkt=p.mkt||{};
+    (p.fields||[]).forEach(function(f){if(/aadhaa?r/i.test(f.l||""))f.l="NIC number"});
+    if(!p.fields){p.fields=DEFF.map(function(d){return{l:d.l,v:(p.nums&&d.k&&p.nums[d.k])||"",s:1}});
+      (p.extra||[]).forEach(function(e){p.fields.push({l:e.l,v:e.v,s:1})});delete p.nums;delete p.extra}
+    if(p.bshow===undefined)p.bshow=1;if(p.mshow===undefined)p.mshow=0;
+    for(var k in p.docs)p.docs[k]=p.docs[k].map(function(x){return typeof x=="string"?{u:x,n:""}:x})});
+}
+function loadOld(cb){
+  if(!db){var t=lsGet("vaultdata");if(t){try{D=JSON.parse(t)}catch(e){}}norm();return cb()}
+  try{var q=db.transaction("kv").objectStore("kv").get("data");
+  q.onsuccess=function(){if(q.result)D=q.result;norm();cb()};q.onerror=cb}catch(e){cb()}
+}
+function saveOld(){
+  if(!db){return lsSet("vaultdata",JSON.stringify(D))}
+  try{db.transaction("kv","readwrite").objectStore("kv").put(D,"data")}catch(e){}
+}
+function hash(s,cb){
+  try{crypto.subtle.digest("SHA-256",new TextEncoder().encode("v:"+s)).then(function(b){
+    cb(Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join(""))})}
+  catch(e){var h=5381;for(var i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;cb("f"+h)}
+}
+function pick(multi,cb){
+  var i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=!!multi;
+  i.onchange=function(){var fs=Array.from(i.files);var out=[];var n=0;if(!fs.length)return;
+    fs.forEach(function(f,k){shrink(f,function(u){out[k]=u;if(++n==fs.length)cb(out)})})};
+  i.click();
+}
+function shrink(f,cb){
+  var r=new FileReader();
+  r.onload=function(){var im=new Image();
+    im.onload=function(){var m=1100,s=Math.min(1,m/Math.max(im.width,im.height));
+      var c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.7))};
+    im.src=r.result};
+  r.readAsDataURL(f);
+}
+function P(id){return D.persons.filter(function(p){return p.id==id})[0]}
+function total(p){var n=0;for(var k in p.docs)n+=p.docs[k].length;return n}
+function filled(p){var n=0;p.types.forEach(function(t){if((p.docs[t]||[]).length)n++});return n}
+function mk2(ok){return '<span class="mark '+(ok?"ok":"no")+'">'+(ok?"✔":"✖")+'</span>'}
+function ico(p){return p.icon?'<img src="'+p.icon+'" alt="">':'📁'}
+
+function render(){
+  var a=$("#app");
+  if(!unlocked){return renderLock(a)}
+  var h="",p=P(cur);
+  if(view=="share"&&p){h=renderShare(p)}
+  else if(view=="shared"&&p){h=renderShared(p)}
+  else if(view=="doc"&&p){h=renderDoc(p)}
+  else if(view=="nums"&&p){h=renderNums(p)}
+  else if(view=="person"&&p){h=renderPerson(p)}
+  else{view="home";h=tab=="home"?renderHome():tab=="set"?renderSettings():renderDash();
+    h+='<div class="tabs"><button class="'+(tab=="dash"?"on":"")+'" onclick="tab=\'dash\';render()">📊 Dashboard</button><button class="'+(tab=="home"?"on":"")+'" onclick="tab=\'home\';render()">📁 Folders</button><button class="'+(tab=="set"?"on":"")+'" onclick="tab=\'set\';render()">⚙️ Settings</button></div>'}
+  a.innerHTML=h;
+}
+function renderLockOld3(a){
+  var reg=!(lsGet("vpw")&&lsGet("vuser"));
+  var inp='autocomplete="off" autocapitalize="off" spellcheck="false" style="text-align:center;width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"';
+  a.innerHTML='<div class="lock"><div style="font-size:56px">📄</div><h1>DocBox</h1><div class="mut">'+(reg?"Register: create a username and password":"Sign in")+'</div><input type="text" id="un" placeholder="Username" '+inp+'><input type="text" class="mask" id="pw" placeholder="Password" '+inp+'>'+(reg?'<input type="text" class="mask" id="pw2" placeholder="Confirm password" '+inp+'>':'')+'<div id="err" class="no"></div><button onclick="doLock()">'+(reg?"Register":"Sign in")+'</button></div>';
+}
+function doLockOld3(){
+  var reg=!(lsGet("vpw")&&lsGet("vuser")),u=$("#un").value.trim().toLowerCase(),v=$("#pw").value,e=$("#err");
+  if(reg){
+    if(u.length<3){e.textContent="Username: at least 3 characters";return}
+    if(v.length<4){e.textContent="Password: at least 4 characters";return}
+    if(v!=$("#pw2").value){e.textContent="Passwords do not match";return}
+    hash(v,function(h){lsSet("vuser",u);lsSet("vpw",h);unlocked=true;tab="dash";render()});return}
+  hash(v,function(h){
+    if(h==lsGet("vpw")&&u==lsGet("vuser")){unlocked=true;render()}
+    else e.textContent="Incorrect username or password"});
+}
+function renderLockOld2(a){
+  var has=lsGet("vpw"),usr=lsGet("vuser");
+  var inp='style="text-align:center;width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"';
+  a.innerHTML='<div class="lock"><div style="font-size:56px">📄</div><h1>DocBox</h1><div class="mut">'+(has?"Sign in":"Create your username and passcode")+'</div>'+((!has||usr)?'<input type="text" id="un" placeholder="Username" autocomplete="off" autocapitalize="off" spellcheck="false" '+inp+'>':'')+'<input type="text" class="mask" id="pw" placeholder="Passcode" autocomplete="off" autocapitalize="off" spellcheck="false" '+inp+'><div id="err" class="no"></div><button onclick="doLock()">'+(has?"Open":"Create")+'</button></div>';
+}
+function doLockOld2(){
+  var u=$("#un")?$("#un").value.trim().toLowerCase():"",v=$("#pw").value,has=lsGet("vpw"),usr=lsGet("vuser");
+  if(!has&&u.length<3){$("#err").textContent="Username: at least 3 characters";return}
+  if(v.length<4){$("#err").textContent="Passcode: at least 4 characters";return}
+  hash(v,function(h){
+    if(!has){lsSet("vuser",u);lsSet("vpw",h);unlocked=true;render()}
+    else if(h==has&&(!usr||u==usr)){unlocked=true;if(!usr)tab="set";render()}
+    else $("#err").textContent="Incorrect username or passcode"});
+}
+function renderLockOld(a){
+  var has=lsGet("vpw");
+  a.innerHTML='<div class="lock"><div style="font-size:56px">📄</div><h1>DocBox</h1><div class="mut">'+(has?"Enter your passcode":"Create a passcode")+'</div><input type="text" class="mask" id="pw" placeholder="Passcode" autocomplete="off" autocapitalize="off" spellcheck="false" style="text-align:center;width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><div id="err" class="no"></div><button onclick="doLock()">'+(has?"Open":"Create")+'</button></div>';
+}
+function doLockOld(){
+  var v=$("#pw").value;if(v.length<4){$("#err").textContent="At least 4 characters required";return}
+  hash(v,function(h){var s=lsGet("vpw");
+    if(!s){lsSet("vpw",h);unlocked=true;render()}
+    else if(s==h){unlocked=true;render()}
+    else $("#err").textContent="Incorrect passcode"});
+}
+function renderHome(){
+  var h='<div class="row sp"><h1>Folders</h1><button onclick="addPerson()">＋ New</button></div>';
+  if(!D.persons.length)h+='<div class="card mut">No folders yet. Tap "＋ New" to add a person.</div>';
+  h+='<div class="grid">';
+  D.persons.forEach(function(p){
+    h+='<div class="card fold" onclick="openP(\''+p.id+'\')"><div class="ic">'+ico(p)+'</div><b>'+esc(p.name)+'</b><div class="cnt">'+filled(p)+'/'+p.types.length+' documents</div></div>';
+  });
+  return h+'</div>';
+}
+function renderDash(){
+  var T=0,F=0;D.persons.forEach(function(p){T+=total(p);F+=filled(p)});
+  var h='<h1>Dashboard</h1><div class="stats"><div class="st"><span>'+D.persons.length+'</span>People</div><div class="st"><span>'+F+'</span>Documents</div><div class="st"><span>'+T+'</span>Photos</div></div>';
+  if(!D.persons.length)h+='<div class="card mut">No data yet. Add a person in the Folders tab.</div>';
+  D.persons.forEach(function(p){var f=filled(p),pc=Math.round(100*f/p.types.length);
+    h+='<div class="card pr"><div class="row"><div class="ic sm">'+ico(p)+'</div><div style="flex:1"><div class="row sp" style="flex-wrap:wrap"><b>'+esc(p.name)+'</b>'+docMini(p)+'</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="cnt">📷 '+total(p)+' photos</div></div></div><div class="nums">'+details(p)+'</div>';
+    h+='<div class="row" style="margin-top:10px"><button class="g" onclick="openP(\''+p.id+'\')">Open folder</button><button onclick="editNums(\''+p.id+'\')">✏️ Edit details</button><button class="g" onclick="shareP(\''+p.id+'\')">Share</button></div></div>'});
+  return h;
+}
+function docMini(p){var f=filled(p),n=0;p.fields.forEach(function(x){if(x.v)n++});p.banks.forEach(function(b){if(b.a)n++});if(p.mkt&&p.mkt.acct)n++;
+  var r=Math.max(0,p.types.length-f);
+  return '<span class="mini"><i style="background:#15803d">Docs '+f+'</i><i style="background:#eab308;color:#2b2312">Nos '+n+'</i><i style="background:#b91c1c">Left '+r+'</i></span>'}
+function details(p){var h="";
+  p.fields.forEach(function(f){if(f.s)h+='<div><span>'+esc(f.l)+'</span><b>'+(f.v?esc(f.v):"—")+'</b></div>'});
+  if(p.bshow){var nb=Math.max(2,p.banks.length);
+    for(var i=0;i<nb;i++){var b=p.banks[i]||{},s=nb>1?" "+(i+1):"";
+      h+='<div><span>🏦 Bank name'+s+'</span><b>'+(b.b?esc(b.b):"—")+'</b></div><div><span>Bank account no.'+s+'</span><b>'+(b.a?esc(b.a):"—")+'</b></div>'}}
+  var m=p.mkt;
+  if(p.mshow&&(m.acct||m.user||m.pass||m.broker)){
+    var mo=RV["m"+p.id];
+    h+='<div style="margin-top:6px;cursor:pointer" onclick="tgm(\''+p.id+'\')"><b style="color:var(--ac)">📈 Share market '+(mo?'▾':'▸')+'</b></div>';
+    if(mo){[["Account no.",m.acct],["Username",m.user],["Broker firm name",m.pass],["Broker contact",m.broker]].forEach(function(r){if(r[1])h+='<div><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>'})}
+  }
+  return h||'<div class="mut">Nothing set to show. Use Edit details.</div>';
+}
+function renderSettingsOld(){
+  var u=lsGet("vuser")||"",f='autocomplete="off" autocapitalize="off" spellcheck="false"';
+  return '<h1>Settings</h1><div class="card"><b>Sign-in</b>'+(u?'':'<div class="no" style="font-size:13px;margin-top:6px">Set a username to finish securing the app.</div>')+'<label>Username</label><input type="text" id="su" value="'+esc(u)+'" '+f+'><label>Current passcode</label><input type="text" class="mask" id="sc" '+f+'><label>New passcode (leave blank to keep the current one)</label><input type="text" class="mask" id="sn" '+f+'><label>Confirm new passcode</label><input type="text" class="mask" id="sn2" '+f+'><div id="serr" class="no" style="margin-top:8px"></div><div class="row" style="margin-top:12px"><button onclick="saveSet()">Save changes</button><button class="g" onclick="lockNow()">🔒 Lock now</button></div><div class="mut" style="font-size:13px;margin-top:12px">There is no passcode recovery. If you forget it, the data cannot be opened.</div></div>';
+}
+function saveSetOld(){
+  var u=$("#su").value.trim().toLowerCase(),c=$("#sc").value,n=$("#sn").value,n2=$("#sn2").value,e=$("#serr");
+  e.className="no";
+  if(u.length<3){e.textContent="Username: at least 3 characters";return}
+  if(n&&n.length<4){e.textContent="New passcode: at least 4 characters";return}
+  if(n!=n2){e.textContent="New passcodes do not match";return}
+  function done(){e.className="ok";e.textContent="Saved ✔";$("#sc").value="";$("#sn").value="";$("#sn2").value=""}
+  hash(c,function(h){
+    if(h!=lsGet("vpw")){e.textContent="Current passcode is incorrect";return}
+    lsSet("vuser",u);
+    if(n)hash(n,function(h2){lsSet("vpw",h2);done()});else done();
+  });
+}
+function lockNowOld(){unlocked=false;render()}
+var KEY=null,SQ=Promise.resolve(),hiddenAt=0;
+function b64(buf){var a=new Uint8Array(buf),s=[],i=0;for(;i<a.length;i+=32768)s.push(String.fromCharCode.apply(null,a.subarray(i,i+32768)));return btoa(s.join(""))}
+function unb64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function kdf(pw,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode("docbox\n"+pw),"PBKDF2",false,["deriveKey"]).then(function(m){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
+function enc(key,text){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(text)).then(function(ct){return b64(iv)+"."+b64(ct)})}
+function dec(key,s){var p=s.split(".");return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(p[0])},key,unb64(p[1])).then(function(b){return new TextDecoder().decode(b)})}
+function getEnc(cb){if(!db)return cb(lsGet("docbox2enc"));try{var q=db.transaction("kv").objectStore("kv").get("enc");q.onsuccess=function(){cb(q.result)};q.onerror=function(){cb(null)}}catch(e){cb(null)}}
+function putEnc(s){if(!db){lsSet("docbox2enc",s);return}try{db.transaction("kv","readwrite").objectStore("kv").put(s,"enc")}catch(e){}}
+function delPlain(){try{localStorage.removeItem("docbox2data")}catch(e){}if(db){try{db.transaction("kv","readwrite").objectStore("kv").delete("data")}catch(e){}}}
+function load(cb){
+  if(lsGet("dsalt"))return cb();
+  if(!db){var t=lsGet("docbox2data");if(t){try{D=JSON.parse(t)}catch(e){}}norm();return cb()}
+  try{var q=db.transaction("kv").objectStore("kv").get("data");q.onsuccess=function(){if(q.result)D=q.result;norm();cb()};q.onerror=function(){norm();cb()}}catch(e){norm();cb()}
+}
+function save(){if(!KEY)return;var k=KEY,t=JSON.stringify(D);SQ=SQ.then(function(){return enc(k,t)}).then(putEnc).catch(function(){})}
+function lockApp(){unlocked=false;KEY=null;cur=null;view="home";tab="dash";SS={};W={};RV={};FB={t:"",imgs:[]};D={types:["ID Card","Ration Card","Birth Certificate","Passport","Driving Licence","PAN Card","Voter ID","Education Certificate"],persons:[]};render()}
+document.addEventListener("visibilitychange",function(){if(document.hidden){hiddenAt=Date.now()}else if(unlocked&&hiddenAt&&Date.now()-hiddenAt>120000){lockApp()}});
+function lockMode(){return lsGet("dsalt")?"in":"reg"}
+function eye(){["#pw","#pw2"].forEach(function(s){var x=$(s);if(x)x.classList.toggle("mask")})}
+function showHint(){var h=lsGet("dhint");$("#hint").textContent=h?("Hint: "+h):"No hint was saved."}
+function renderLock(a){
+  var reg=lockMode()=="reg";
+  var inp='autocomplete="off" autocapitalize="off" spellcheck="false" style="text-align:center;width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"';
+  var h='<div class="lock"><div style="font-size:56px">📄</div><h1>DocBox</h1>';
+  if(!(window.crypto&&crypto.subtle)){a.innerHTML=h+'<div class="no">Encryption is not available in this browser. Open DocBox from its https address in Chrome or Safari.</div></div>';return}
+  h+='<div class="mut">'+(reg?"Create a password":"Enter your password")+'</div>';
+  h+='<div class="row"><input type="text" class="mask" id="pw" placeholder="Password" '+inp+'><button class="g" onclick="eye()">👁</button></div>';
+  if(reg)h+='<input type="text" class="mask" id="pw2" placeholder="Confirm password (type it again)" '+inp+'><input type="text" id="hint" placeholder="Password hint (never the password)" '+inp+'>';
+  else h+='<button class="g" onclick="showHint()">Show hint</button><div id="hint" class="mut"></div>';
+  a.innerHTML=h+'<div id="err" class="no"></div><button onclick="doLock()">'+(reg?"Create password":"Sign in")+'</button><div class="mut" style="font-size:12px">Everything is encrypted with your password and stays on this phone. There is no password recovery.</div></div>';
+}
+function doLock(){
+  var m=lockMode(),v=$("#pw").value,e=$("#err");
+  function fail(msg){e.textContent=msg||"Incorrect password"}
+  if(m=="reg"){
+    if(v.length<4)return fail("Password: at least 4 characters");
+    if(v!=$("#pw2").value)return fail("Passwords do not match");
+    var ht=$("#hint").value.trim();
+    if(ht&&ht.toLowerCase().indexOf(v.toLowerCase())>=0)return fail("The hint must not contain the password");
+    return doRegister(v,ht,fail)}
+  kdf(v,unb64(lsGet("dsalt"))).then(function(k){return dec(k,lsGet("dchk")).then(function(){
+    getEnc(function(s){
+      if(!s){KEY=k;unlocked=true;render();return}
+      dec(k,s).then(function(t){D=JSON.parse(t);norm();KEY=k;unlocked=true;render()}).catch(function(){fail("Could not open the data")})})})}).catch(function(){fail()});
+}
+function doRegister(pw,hint,fail){
+  var salt=crypto.getRandomValues(new Uint8Array(16)),key;
+  kdf(pw,salt).then(function(k){key=k;return enc(k,"docbox-ok")}).then(function(chk){
+    norm();return enc(key,JSON.stringify(D)).then(function(s){
+      putEnc(s);lsSet("dsalt",b64(salt));lsSet("dchk",chk);lsSet("dhint",hint);
+      KEY=key;setTimeout(delPlain,400);unlocked=true;tab="dash";render()})
+  }).catch(function(){fail("Could not create the password")});
+}
+function renderSettings(){
+  var f='autocomplete="off" autocapitalize="off" spellcheck="false"';
+  return '<h1>Settings</h1><div class="card"><b>Password and hint</b><label>Password hint</label><input type="text" id="sh" value="'+esc(lsGet("dhint")||"")+'" '+f+'><label>Current password</label><input type="text" class="mask" id="sc" '+f+'><label>New password (leave empty to keep the same)</label><input type="text" class="mask" id="sn" '+f+'><label>Confirm new password</label><input type="text" class="mask" id="sn2" '+f+'><div id="serr" style="margin-top:10px" class="no"></div><div class="row" style="margin-top:10px"><button onclick="saveSet()">Save</button><button class="g" onclick="lockNow()">🔒 Lock now</button></div><div class="mut" style="font-size:12px;margin-top:10px">There is no password recovery. Remember your password.</div></div>';
+}
+function saveSet(){
+  var ht=$("#sh").value.trim(),c=$("#sc").value,n=$("#sn").value,n2=$("#sn2").value,e=$("#serr");
+  e.className="no";
+  if(n&&n.length<4){e.textContent="New password: at least 4 characters";return}
+  if(n!=n2){e.textContent="New passwords do not match";return}
+  if(ht&&ht.toLowerCase().indexOf((n||c).toLowerCase())>=0){e.textContent="The hint must not contain the password";return}
+  kdf(c,unb64(lsGet("dsalt"))).then(function(k){return dec(k,lsGet("dchk"))}).then(function(){
+    var pw=n||c,salt=crypto.getRandomValues(new Uint8Array(16));
+    return kdf(pw,salt).then(function(k2){return enc(k2,"docbox-ok").then(function(chk){return enc(k2,JSON.stringify(D)).then(function(s){
+      SQ=SQ.then(function(){putEnc(s);lsSet("dsalt",b64(salt));lsSet("dchk",chk);lsSet("dhint",ht);KEY=k2});
+      return SQ})})}).then(function(){e.className="ok";e.textContent="Saved ✔";$("#sc").value="";$("#sn").value="";$("#sn2").value=""});
+  }).catch(function(){e.textContent="Current password is incorrect"});
+}
+function lockNow(){lockApp()}
+function tg(id){RV[id]=!RV[id];render()}
+function tgm(id){RV["m"+id]=!RV["m"+id];render()}
+function mtog(){W.mopen=!W.mopen;$("#mbody").style.display=W.mopen?"block":"none";$("#marr").textContent=W.mopen?"▾":"▸"}
+function renderPerson(p){
+  var h='<div class="row sp"><button class="g" onclick="view=\'home\';render()">← Back</button><button onclick="shareP(cur)">Share</button><button class="d" onclick="delPerson()">🗑 Delete</button></div>';
+  h+='<div class="card" style="margin:12px 0;text-align:center"><div class="ic" onclick="setIcon()">'+ico(p)+'</div><b style="font-size:19px">'+esc(p.name)+'</b><div class="row" style="justify-content:center;margin-top:10px"><button class="g" onclick="setIcon()">🖼 Change photo</button><button class="g" onclick="rename()">✏️ Rename</button></div></div>';
+  p.types.forEach(function(t,i){
+    h+='<div class="card" style="margin-top:10px;padding:12px"><div class="doc" style="margin-top:0" onclick="openDoc('+i+')"><b>'+esc(t)+'</b>'+mk2((p.docs[t]||[]).length>0)+'</div><div class="tb"><button class="g" onclick="typeMove('+i+',-1)">▲</button><button class="g" onclick="typeMove('+i+',1)">▼</button><button class="g" onclick="typeRename('+i+')">✏️ Edit</button><button class="g dd" onclick="typeDel('+i+')">🗑 Delete</button></div></div>';
+  });
+  h+='<div style="margin-top:14px"><button class="g" onclick="addType()">＋ Add document type</button></div>';
+  return h;
+}
+function renderDoc(p){
+  var t=p.types[cd],ph=p.docs[t]||[];
+  var h='<div class="row sp"><button class="g" onclick="view=\'person\';render()">← '+esc(p.name)+'</button>'+mk2(ph.length>0)+'</div><h1 style="margin-top:14px">'+esc(t)+'</h1><div class="gal">';
+  ph.forEach(function(x,j){h+='<div><img src="'+x.u+'" onclick="show('+j+')" alt=""><div class="pb"><button class="g" onclick="shareOne('+j+')">Share</button><button class="d" onclick="askDel('+j+')">Delete</button></div><div class="cap" onclick="capEdit('+j+')">'+(x.n?esc(x.n):'＋ add name')+'</div></div>'});
+  return h+'<div class="plus" onclick="addPhotos()">＋</div></div>';
+}
+function openP(id){cur=id;view="person";render();scrollTo(0,0)}
+function openDoc(i){cd=i;view="doc";render();scrollTo(0,0)}
+function addPerson(){inlineAsk("Person's name","",function(n){n=(n||"").trim();if(!n)return;var p={id:uid(),name:n,icon:"",docs:{},types:D.types.slice(),fields:newFields(),banks:[],mkt:{},bshow:1,mshow:0};D.persons.push(p);save();openP(p.id)})}
+function inlineAsk(title,val,cb){
+  var a=$("#app");
+  a.innerHTML='<div class="card" style="margin-top:30px"><b>'+esc(title)+'</b><div style="margin:10px 0"><input type="text" id="ia" value="'+esc(val)+'"></div><div class="row"><button onclick="window._ok()">Save</button><button class="g" onclick="render()">Cancel</button></div></div>';
+  window._ok=function(){var v=$("#ia").value;render();cb(v)};
+  $("#ia").focus();
+}
+function setIcon(){var p=P(cur);pick(false,function(u){p.icon=u[0];save();render()})}
+function rename(){var p=P(cur);inlineAsk("New name",p.name,function(v){v=v.trim();if(v){p.name=v;save();render()}})}
+function delPerson(){
+  var p=P(cur);
+  $("#app").innerHTML='<div class="card" style="margin-top:30px"><b>Delete "'+esc(p.name)+'" folder?</b><div class="mut" style="margin:8px 0">All photos and details in it will be removed.</div><div class="row"><button class="d" onclick="reallyDel()">Yes, delete</button><button class="g" onclick="render()">Cancel</button></div></div>';
+}
+function reallyDel(){D.persons=D.persons.filter(function(x){return x.id!=cur});save();view="home";render()}
+function addPhotos(){var p=P(cur),t=p.types[cd];pick(true,function(us){p.docs[t]=(p.docs[t]||[]).concat(us.map(function(u){return{u:u,n:""}}));save();render()})}
+function delPhoto(j){var p=P(cur);p.docs[p.types[cd]].splice(j,1);save();render()}
+function askDel(j){$("#app").innerHTML='<div class="card" style="margin-top:30px"><b>Delete this photo?</b><div class="mut" style="margin:8px 0">This cannot be undone.</div><div class="row"><button class="d" onclick="delPhoto('+j+')">Yes, delete</button><button class="g" onclick="render()">Cancel</button></div></div>'}
+function capEdit(j){var pp=P(cur),x=pp.docs[pp.types[cd]][j];inlineAsk("Name for this document",x.n,function(v){x.n=v.trim();save();render()})}
+function show(j){var pp=P(cur);$("#vimg").src=pp.docs[pp.types[cd]][j].u;$("#viewer").style.display="flex"}
+function typeMove(i,d){var p=P(cur),j=i+d,a=p.types;if(j<0||j>=a.length)return;var x=a[i];a[i]=a[j];a[j]=x;save();render()}
+function typeRename(i){var p=P(cur),o=p.types[i];inlineAsk("Rename document type",o,function(v){v=(v||"").trim();if(!v||v==o||p.types.indexOf(v)>=0)return;p.types[i]=v;if(p.docs[o]){p.docs[v]=p.docs[o];delete p.docs[o]}save();render()})}
+function typeDel(i){var p=P(cur),o=p.types[i],n=(p.docs[o]||[]).length;
+  $("#app").innerHTML='<div class="card" style="margin-top:30px"><b>Delete "'+esc(o)+'"?</b><div class="mut" style="margin:8px 0">This removes the title'+(n?' and '+n+' photo'+(n>1?'s':'')+' under it':'')+' from this folder only. This cannot be undone.</div><div class="row"><button class="d" onclick="typeDelGo('+i+')">Yes, delete</button><button class="g" onclick="render()">Cancel</button></div></div>'}
+function typeDelGo(i){var p=P(cur),o=p.types[i];p.types.splice(i,1);delete p.docs[o];save();render()}
+function addType(){var p=P(cur);inlineAsk("New document type","",function(v){v=(v||"").trim();if(v&&p.types.indexOf(v)<0){p.types.push(v);save();render()}})}
+
+/* edit details */
+function editNums(id){cur=id;var p=P(id);
+  W={fields:clone(p.fields),banks:clone(p.banks),mkt:Object.assign({},p.mkt),bshow:p.bshow,mshow:p.mshow};
+  while(W.banks.length<2)W.banks.push({b:"",a:""});
+  view="nums";render();scrollTo(0,0)}
+function sync(){
+  W.fields.forEach(function(f,i){f.l=$("#fl"+i).value;f.v=$("#fv"+i).value;f.s=$("#fs"+i).checked?1:0});
+  W.banks.forEach(function(b,i){b.b=$("#bn"+i).value;b.a=$("#ba"+i).value});
+  ["acct","user","pass","broker"].forEach(function(k,i){W.mkt[k]=$("#m"+i).value});
+  W.bshow=$("#bs").checked?1:0;W.mshow=$("#ms").checked?1:0}
+function addRow(k){sync();W[k].push(k=="fields"?{l:"",v:"",s:1}:{b:"",a:""});render()}
+function rmRow(k,i){sync();W[k].splice(i,1);render()}
+function renderNums(p){
+  var h='<button class="g" onclick="view=\'home\';render()">← Back</button><h1 style="margin-top:14px">'+esc(p.name)+'</h1><div class="card"><b>Details</b><div class="mut" style="font-size:13px">Edit or delete any title. Tick what should show on the dashboard.</div>';
+  W.fields.forEach(function(f,i){h+='<div class="fr"><div class="row"><input type="text" id="fl'+i+'" placeholder="Title" value="'+esc(f.l)+'" style="font-weight:600"><button class="d" onclick="rmRow(\'fields\','+i+')">×</button></div><input type="text" id="fv'+i+'" placeholder="Value" value="'+esc(f.v)+'" style="margin-top:6px" autocomplete="off"><label class="chk"><input type="checkbox" id="fs'+i+'" '+(f.s?"checked":"")+'> Show on dashboard</label></div>'});
+  h+='<div style="margin-top:12px"><button class="g" onclick="addRow(\'fields\')">＋ Add title</button></div></div>';
+  h+='<div class="card" style="margin-top:12px"><b>🏦 Bank accounts</b><label class="chk"><input type="checkbox" id="bs" '+(W.bshow?"checked":"")+'> Show on dashboard</label>';
+  W.banks.forEach(function(b,i){h+='<div class="row" style="margin-top:10px"><div style="flex:1"><input type="text" id="bn'+i+'" placeholder="Bank name" value="'+esc(b.b)+'"><input type="text" id="ba'+i+'" placeholder="Account number" style="margin-top:6px" value="'+esc(b.a)+'"></div><button class="d" onclick="rmRow(\'banks\','+i+')">×</button></div>'});
+  h+='<div style="margin-top:12px"><button class="g" onclick="addRow(\'banks\')">＋ Add bank account</button></div></div>';
+  h+='<div class="card" style="margin-top:12px"><div class="row sp" style="cursor:pointer" onclick="mtog()"><b>📈 Share market</b><span id="marr" style="color:var(--ac);font-size:18px">'+(W.mopen?"▾":"▸")+'</span></div><div id="mbody" style="display:'+(W.mopen?"block":"none")+'"><label class="chk"><input type="checkbox" id="ms" '+(W.mshow?"checked":"")+'> Show on dashboard</label><label>Account number</label><input type="text" id="m0" value="'+esc(W.mkt.acct||"")+'" autocomplete="off"><label>Username</label><input type="text" id="m1" value="'+esc(W.mkt.user||"")+'" autocomplete="off"><label>Broker firm name</label><input type="text" id="m2" value="'+esc(W.mkt.pass||"")+'" autocomplete="off"><label>Broker / agent contact number</label><input type="text" id="m3" value="'+esc(W.mkt.broker||"")+'" autocomplete="off"></div></div>';
+  return h+'<div class="row" style="margin-top:14px"><button onclick="saveNums()">Save</button><button class="g" onclick="view=\'home\';render()">Cancel</button><button class="d" onclick="clearNums()">Clear values</button></div>';
+}
+function saveNums(){sync();var p=P(cur);
+  p.fields=W.fields.map(function(f){return{l:f.l.trim(),v:f.v.trim(),s:f.s}}).filter(function(f){return f.l||f.v}).map(function(f){f.l=f.l||"Untitled";return f});
+  p.banks=W.banks.map(function(b){return{b:b.b.trim(),a:b.a.trim()}}).filter(function(b){return b.b||b.a});
+  var m={};for(var k in W.mkt){var v=W.mkt[k].trim();if(v)m[k]=v}p.mkt=m;
+  p.bshow=W.bshow;p.mshow=W.mshow;
+  save();view="home";tab="dash";render()}
+function clearNums(){var p=P(cur);p.fields.forEach(function(f){f.v=""});p.banks=[];p.mkt={};save();view="home";tab="dash";render()}
+
+/* share */
+function shareP(id){cur=id;SS={};view="share";render();scrollTo(0,0)}
+function isSel(x){return SS[x.k]===undefined?!!x.on:SS[x.k]}
+function shareKeys(p){var k=[{k:"nums",l:"Details (NIC, date of birth, numbers…)",on:1}];
+  if(p.banks.length)k.push({k:"banks",l:"Bank accounts",on:1});
+  var m=p.mkt;if(m.acct||m.user||m.pass||m.broker){k.push({k:"mkt",l:"Share market details",on:0})}
+  p.types.forEach(function(t,i){var n=(p.docs[t]||[]).length;if(n)k.push({k:"d"+i,l:t+" ("+n+" photo"+(n>1?"s":"")+")",doc:1,on:0})});
+  return k}
+function renderShare(p){
+  var h='<button class="g" onclick="view=\'home\';render()">← Back</button><h1 style="margin-top:14px">Share · '+esc(p.name)+'</h1><div class="card"><b>Details</b>',hd=false;
+  shareKeys(p).forEach(function(x){
+    if(x.doc&&!hd){hd=true;h+='</div><div class="card" style="margin-top:12px"><b>Documents (photos)</b>'}
+    h+='<label class="chk" style="font-size:16px;margin-top:12px"><input type="checkbox" '+(isSel(x)?"checked":"")+' onchange="SS[\''+x.k+'\']=this.checked"> '+esc(x.l)+'</label>'});
+  return h+'</div><div class="mut" style="font-size:13px;margin:10px 0">Only what you tick is shared. Be careful with passwords and account numbers.</div><button onclick="doShare()">Share selected</button>';
+}
+function buildText(p){
+  var L=[p.name],on=function(k){return SS[k]===undefined?(k=="nums"||k=="banks"):SS[k]};
+  if(on("nums"))p.fields.forEach(function(f){if(f.v)L.push(f.l+": "+f.v)});
+  if(on("banks"))p.banks.forEach(function(b){L.push("Bank: "+(b.b||"-")+" / "+b.a)});
+  if(on("mkt")){var m=p.mkt;L.push("Share market");if(m.acct)L.push("Account no.: "+m.acct);if(m.user)L.push("Username: "+m.user);if(m.pass)L.push("Broker firm name: "+m.pass);if(m.broker)L.push("Broker contact: "+m.broker)}
+  return L.length>1?L.join("\n"):""}
+function toFile(u,name){var a=u.split(","),bs=atob(a[1]),n=bs.length,arr=new Uint8Array(n);while(n--)arr[n]=bs.charCodeAt(n);return new File([arr],name,{type:"image/jpeg"})}
+function doShare(){
+  var p=P(cur),t=buildText(p),fs=[],imgs=[];
+  p.types.forEach(function(ty,i){if(SS["d"+i])(p.docs[ty]||[]).forEach(function(x,j){
+    var nm=(ty+(x.n?" - "+x.n:"")+" "+(j+1)).replace(/[^\w\- ]+/g,"").trim()+".jpg";
+    imgs.push({u:x.u,n:nm});try{fs.push(toFile(x.u,nm))}catch(e){}})});
+  FB={t:t,imgs:imgs};
+  var d={title:p.name};if(t)d.text=t;if(fs.length)d.files=fs;
+  var ok=(t||fs.length)&&navigator.share&&(!fs.length||(navigator.canShare&&navigator.canShare(d)));
+  if(ok){navigator.share(d).catch(function(e){if(!e||e.name!="AbortError"){view="shared";render()}});return}
+  view="shared";render()}
+function shareOne(j){
+  var p=P(cur),t=p.types[cd],x=p.docs[t][j],f;
+  var nm=(t+(x.n?" - "+x.n:"")).replace(/[^\w\- ]+/g,"").trim()+".jpg";
+  FB={t:"",imgs:[{u:x.u,n:nm}],back:"doc"};
+  try{f=toFile(x.u,nm)}catch(e){}
+  var d={title:x.n||t,files:[f]};
+  if(f&&navigator.share&&navigator.canShare&&navigator.canShare(d)){navigator.share(d).catch(function(e){if(!e||e.name!="AbortError"){view="shared";render()}});return}
+  view="shared";render()}
+function renderShared(p){
+  var h='<button class="g" onclick="view=\''+(FB.back||'share')+'\';render()">← Back</button><h1 style="margin-top:14px">Share manually</h1><div class="mut" style="font-size:14px;margin-bottom:10px">Direct sharing is not available here. Copy the text below'+(FB.imgs.length?', and long-press each photo to save or share it':'')+'.</div>';
+  if(!FB.t&&!FB.imgs.length)return h+'<div class="card mut">Nothing selected.</div>';
+  if(FB.t)h+='<div class="card"><textarea id="ft" readonly rows="8" style="width:100%;font:inherit;border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--bg);color:var(--tx)">'+esc(FB.t)+'</textarea><div style="margin-top:10px"><button onclick="copyT()">Copy text</button></div></div>';
+  if(FB.imgs.length){h+='<div class="gal">';FB.imgs.forEach(function(x){h+='<div><img src="'+x.u+'" alt=""><div class="cap">'+esc(x.n)+'</div></div>'});h+='</div>'}
+  return h}
+function copyT(){var t=$("#ft");t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}try{document.execCommand("copy")}catch(e){}}
+openDB(function(){load(function(){render()})});
+if('serviceWorker' in navigator){try{var hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW&&!window._rl){window._rl=1;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}catch(e){}}
+</script>
+</body>
+</html>
